@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useSessionContext } from "../context/SessionContext";
+import { useTournamentContext } from "../context/TournamentContext";
 import { formatBrl, formatChips } from "../domain/money";
 import { deleteLiveSession } from "../live/liveApi";
 import PlayersTab from "../components/session/PlayersTab";
@@ -36,6 +37,7 @@ export default function SessionPage() {
     startNewSession,
     liveStatus,
   } = useSessionContext();
+  const { resetTimer } = useTournamentContext();
   const [tab, setTab] = useState("players");
 
   const playerLabel = players.length === 1 ? "1 jogador" : `${players.length} jogadores`;
@@ -43,7 +45,7 @@ export default function SessionPage() {
 
   const handleNewSession = async () => {
     const confirmed = window.confirm(
-      "Iniciar um novo torneio? As regras, os nomes e os custos atuais serão mantidos; rebuys, assentos, premiados, pagamentos e o link ao vivo serão zerados."
+      "Iniciar um novo torneio? As regras, os nomes e os custos atuais serão mantidos; rebuys, assentos, premiados, pagamentos e o link ao vivo serão zerados, e o cronômetro volta ao nível 1."
     );
 
     if (!confirmed) return;
@@ -57,6 +59,7 @@ export default function SessionPage() {
     }
 
     startNewSession();
+    resetTimer();
     setTab("players");
   };
 

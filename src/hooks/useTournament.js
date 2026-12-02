@@ -2,14 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadLevels, normalizeLevels, persistLevels } from "../store/tournamentStore";
+import { levelSeconds, resetTimerState } from "../domain/timer";
 import { createAudioEngine } from "../utils/audioEngine";
 
 const TIMER_KEY = "tournament-timer";
 const TICK_MS = 250;
-
-function levelSeconds(level) {
-  return Math.max(0, Number(level?.duration) || 0) * 60;
-}
 
 function readSavedTimer() {
   try {
@@ -307,6 +304,13 @@ export default function useTournament() {
     advance();
   }, [advance]);
 
+  // "Novo torneio" tambem zera o cronometro: volta ao nivel 1 com o tempo cheio
+  // do preset vigente. Sem isso o timer continua de onde o torneio anterior
+  // parou, porque a sessao e o cronometro vivem em contextos diferentes.
+  const resetTimer = useCallback(() => {
+    setTimer(resetTimerState(levelsRef.current));
+  }, []);
+
   const previousLevel = useCallback(() => {
     setTimer((prev) => {
       const previousIndex = prev.currentLevelIndex - 1;
@@ -376,6 +380,7 @@ export default function useTournament() {
     pause,
     nextLevel,
     previousLevel,
+    resetTimer,
     testSound,
     getAudioState,
   };
